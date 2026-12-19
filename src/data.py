@@ -5,3 +5,6 @@ print(prices.head())
 print(type(prices))
 
 close = prices["Close"]
+
+returns = (close/close.shift(1) - 1).dropna()
+print(returns.head())
