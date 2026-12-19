@@ -1,14 +1,24 @@
 import yfinance as yf
+import os
+import pandas as pd
 
 def to_returns(close):
-    return(close/close.shift(1) - 1).dropna()
+    return(close/close.shift(1) - 1).dropna()   #.dropna() removes the first row which is NaN after calculating returns
 
-prices= yf.download(["SPY", "DIS"], start="2015-01-01", end="2026-12-19")
-print(prices.head())    #prints first 5 rows of the dataframe
-print(type(prices))
+#Caching the prices data to a CSV file
+def load_prices(tickers, start, end, path="data/prices.csv"):
+    """Load close prices from cache, or download and save them."""
+    if os.path.exists(path):
+        close = pd.read_csv(path, index_col=0, parse_dates=True)
+    else:
+        prices = yf.download(tickers, start=start, end=end)
+        close = prices["Close"]
+        close.to_csv(path)
+    return close
 
-close = prices["Close"]
+if __name__ == "__main__":  #runs only if this file is executed directly. Skipped when imported elsewhere
+    close = load_prices(["SPY", "DIS"], "2015-01-01", "2026-12-19")
 
-returns = (close/close.shift(1) - 1).dropna()   #dropna() removes the first row which is NaN after calculating returns
-print(returns.head())
+    returns = to_returns(close)
+    print(returns.head())   #prints clean returns data
 
