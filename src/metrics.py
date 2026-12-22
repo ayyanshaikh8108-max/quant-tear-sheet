@@ -26,6 +26,6 @@ if __name__ == "__main__":
     returns = to_returns(close)
     print(returns.head())
     print(annual_return(returns))        # annual return for each ticker
-
     print(annual_volatility(returns))    # annual volatility for each ticker
     print(sharpe_ratio(returns))          # sharpe ratio for each ticker
+    
