@@ -1,3 +1,5 @@
+"""Gets prices and turns them into daily returns."""
+
 import yfinance as yf
 import os
 import pandas as pd
@@ -21,4 +23,3 @@ if __name__ == "__main__":  #runs only if this file is executed directly. Skippe
 
     returns = to_returns(close)
     print(returns.head())   #prints clean returns data
-
