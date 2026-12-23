@@ -41,13 +41,17 @@ def beta(asset_returns, benchmark_returns):     #asset is the stock we are analy
     return covariance / variance
 
 # ---------- Summary table ----------
-def summary_table(returns, asset_returns, benchmark_returns):
+def summary_table(returns, benchmark="SPY"):
+    betas = {}
+    for ticker in returns.columns:
+        betas[ticker] = beta(returns[ticker], returns[benchmark])
+
     table = pd.DataFrame({
     "Annual return": annual_return(returns),
     "Annual volatility": annual_volatility(returns),
     "Sharpe ratio": sharpe_ratio(returns),
     "Max drawdown": max_drawdown(returns),
-    "Beta": beta(asset_returns, benchmark_returns),
+    "Beta": pd.Series(betas),
     })
     return table.T.round(3)     #transpose and round to 3 decimal places
 
@@ -55,7 +59,5 @@ def summary_table(returns, asset_returns, benchmark_returns):
 if __name__ == "__main__":
     close = load_prices(["SPY", "DIS"], "2015-01-01", "2026-12-19")
     returns = to_returns(close)
-    asset_returns = to_returns(close["DIS"])
-    benchmark_returns = to_returns(close["SPY"])
 
-    print (summary_table(returns, asset_returns, benchmark_returns))
+    print(summary_table(returns))
