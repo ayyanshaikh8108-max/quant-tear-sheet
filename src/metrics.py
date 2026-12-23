@@ -13,12 +13,22 @@ def annual_return(returns):
 def annual_volatility(returns):
     """Annual volatility: how bumpy the returns are per year"""
     daily_volatility = returns.std()        #data is daily returns, so the standard deviation is daily volatility
-    return daily_volatility * (252 ** 0.5)  #returns annual volatility by multiplying daily volatility by the square root of 252)
+    return daily_volatility * (252 ** 0.5)      #returns annual volatility by multiplying daily volatility by the square root of 252)
 
 # ---------- Sharpe ratio ----------
 def sharpe_ratio(returns, risk_free=0.0):
-    """Return per unit of risk, given rf=0.0"""
+    """Return per unit of risk, given r_f=0.0"""
     return (annual_return(returns) - risk_free) / annual_volatility(returns)
+
+# ---------- Max drawdown ----------
+def max_drawdown(returns):
+    """Largest peak-to-trough decline."""
+# Drawdown formula = (trough / peak) - 1. We don't know the trough yet,
+# so test every day's balance as a possible trough; .min() then picks the worst.
+    wealth = (1 + returns).cumprod()    # balance each day, starting from £1
+    peak = wealth.cummax()               # best balance so far
+    drawdown = (wealth / peak) - 1       # how far below the best, each day
+    return drawdown.min()               # the worst day
 
 # ---------- Test area ----------
 if __name__ == "__main__":
@@ -28,4 +38,4 @@ if __name__ == "__main__":
     print(annual_return(returns))        # annual return for each ticker
     print(annual_volatility(returns))    # annual volatility for each ticker
     print(sharpe_ratio(returns))          # sharpe ratio for each ticker
-    
+    print(max_drawdown(returns))          # max drawdown for each ticker
