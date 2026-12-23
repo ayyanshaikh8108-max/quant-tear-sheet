@@ -23,12 +23,12 @@ def sharpe_ratio(returns, risk_free=0.0):
 # ---------- Max drawdown ----------
 def max_drawdown(returns):
     """Largest peak-to-trough decline."""
-# Drawdown formula = (trough / peak) - 1. We don't know the trough yet,
-# so test every day's balance as a possible trough; .min() then picks the worst.
-    wealth = (1 + returns).cumprod()    # balance each day, starting from £1
-    peak = wealth.cummax()               # best balance so far
-    drawdown = (wealth / peak) - 1       # how far below the best, each day
-    return drawdown.min()               # the worst day
+#Drawdown formula = (trough / peak) - 1. We don't know the trough yet,
+#so test every day's balance as a possible trough; .min() then picks the worst.
+    wealth = (1 + returns).cumprod()    #balance each day, starting from £1
+    peak = wealth.cummax()               #best balance so far
+    drawdown = (wealth / peak) - 1       #how far below the best, each day
+    return drawdown.min()               #the worst day
 
 # ---------- Summary table ----------
 def summary_table(returns):
@@ -36,13 +36,13 @@ def summary_table(returns):
     "Annual return": annual_return(returns),
     "Annual volatility": annual_volatility(returns),
     "Sharpe ratio": sharpe_ratio(returns),
-    "Max drawdown": max_drawdown(returns),})
-    return table
+    "Max drawdown": max_drawdown(returns),
+    })
+    return table.T.round(3)     #transpose and round to 3 decimal places
 
 # ---------- Test area ----------
 if __name__ == "__main__":
     close = load_prices(["SPY", "DIS"], "2015-01-01", "2026-12-19")
     returns = to_returns(close)
    
-    print(summary_table(returns))          # summary table for each ticker
-    
+    print(summary_table(returns))   #summary table for each ticker
