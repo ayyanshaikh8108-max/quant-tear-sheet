@@ -40,11 +40,23 @@ def beta(asset_returns, benchmark_returns):     #asset is the stock we are analy
     variance = (benchmark_dev ** 2).sum() / (T - 1)
     return covariance / variance
 
+# ---------- Alpha ----------
+def alpha(asset_returns, benchmark_returns, risk_free=0.0):
+    """Excess return over the benchmark."""
+    b = beta(asset_returns, benchmark_returns)
+    rf_daily = risk_free / 252
+    daily_alpha = asset_returns.mean() - rf_daily - (b * (benchmark_returns.mean() - rf_daily))
+    annual_alpha = daily_alpha * 252
+    return annual_alpha
+
+
 # ---------- Summary table ----------
 def summary_table(returns, benchmark="SPY"):
     betas = {}
-    for ticker in returns.columns:
+    alphas = {}                         #create empty dictionaries to store beta and alpha values for each ticker
+    for ticker in returns.columns:      #need a for loop to switch between calculating [DIS vs SPY] and [SPY vs SPY]. The returns dataframe has columns for each ticker, so we can loop through them.
         betas[ticker] = beta(returns[ticker], returns[benchmark])
+        alphas[ticker] = alpha(returns[ticker], returns[benchmark])     #note: the tickers are DIS and SPY, and the benchmark is SPY only.
 
     table = pd.DataFrame({
     "Annual return": annual_return(returns),
@@ -52,6 +64,7 @@ def summary_table(returns, benchmark="SPY"):
     "Sharpe ratio": sharpe_ratio(returns),
     "Max drawdown": max_drawdown(returns),
     "Beta": pd.Series(betas),
+    "Alpha": pd.Series(alphas)      #turns the empty betas = {} and. alphas = {} dictionaries into pandas columns with. labels.
     })
     return table.T.round(3)     #transpose and round to 3 decimal places
 
