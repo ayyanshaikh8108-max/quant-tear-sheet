@@ -1,5 +1,5 @@
 """Calculates performance metrics from daily returns."""
-
+import pandas as pd
 from src.data import load_prices, to_returns
 
 # ---------- Annual return ----------
@@ -30,12 +30,19 @@ def max_drawdown(returns):
     drawdown = (wealth / peak) - 1       # how far below the best, each day
     return drawdown.min()               # the worst day
 
+# ---------- Summary table ----------
+def summary_table(returns):
+    table = pd.DataFrame({
+    "Annual return": annual_return(returns),
+    "Annual volatility": annual_volatility(returns),
+    "Sharpe ratio": sharpe_ratio(returns),
+    "Max drawdown": max_drawdown(returns),})
+    return table
+
 # ---------- Test area ----------
 if __name__ == "__main__":
     close = load_prices(["SPY", "DIS"], "2015-01-01", "2026-12-19")
     returns = to_returns(close)
-    print(returns.head())
-    print(annual_return(returns))        # annual return for each ticker
-    print(annual_volatility(returns))    # annual volatility for each ticker
-    print(sharpe_ratio(returns))          # sharpe ratio for each ticker
-    print(max_drawdown(returns))          # max drawdown for each ticker
+   
+    print(summary_table(returns))          # summary table for each ticker
+    
