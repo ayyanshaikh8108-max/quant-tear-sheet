@@ -64,6 +64,19 @@ def r_squared(asset_returns, benchmark_returns):
     coefficient_of_determination = correlation(asset_returns, benchmark_returns) ** 2
     return coefficient_of_determination
 
+# ---------- Sortino ratio ----------
+def sortino_ratio(returns, risk_free=0.0):
+    """Like Sharpe, but only counts the bad volatility (downside risk)."""
+    target_return = risk_free / 252     #converts annual target to daily 
+                                        #target return is the minimum acceptable return, which is the risk-free rate in this case
+    downside = (returns - target_return).clip(upper=0)
+    squared = downside ** 2
+    average = squared.mean()
+    daily_downside_deviation = average ** 0.5       #dowside deviation is the square root of the average squared downside returns
+    downside_deviation = daily_downside_deviation * (252 ** 0.5)     #annualizes the downside deviation
+    sortino_ratio = (annual_return(returns) - target_return) / downside_deviation
+    return sortino_ratio
+
 # ---------- Summary table ----------
 def summary_table(returns, benchmark="SPY"):
     betas = {}
@@ -84,7 +97,8 @@ def summary_table(returns, benchmark="SPY"):
     "Beta": pd.Series(betas),
     "Alpha": pd.Series(alphas),
     "Correlation": pd.Series(rhos),
-    "R-squared": pd.Series(r_squareds)      #turns the empty betas = {} and. alphas = {} dictionaries into pandas columns with labels.
+    "R-squared": pd.Series(r_squareds),      #turns the empty dictionaries into pandas columns with labels.
+    "Sortino ratio": sortino_ratio(returns)
     })
     return table.T.round(3)     #transpose and round to 3 decimal places
 
