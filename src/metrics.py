@@ -48,25 +48,32 @@ def alpha(asset_returns, benchmark_returns, risk_free=0.0):
     annual_alpha = daily_alpha * 252
     return annual_alpha
 
-# ---------- R squared ----------
-def r_squared(asset_returns, benchmark_returns):
-    """How much of the asset's movement is explained by the benchmark."""
+# ---------- Correlation ----------
+def correlation(asset_returns, benchmark_returns):
+    """How closely the asset moves with the benchmark."""
     T = len(asset_returns)
     asset_dev = asset_returns - asset_returns.mean()
     benchmark_dev = benchmark_returns - benchmark_returns.mean()
     covariance = (asset_dev * benchmark_dev).sum() / (T - 1)
     rho = covariance / (asset_returns.std() * benchmark_returns.std())
-    coefficient_of_determination = rho ** 2
+    return rho
+
+# ---------- R squared ----------
+def r_squared(asset_returns, benchmark_returns):
+    """How much of the asset's movement is explained by the benchmark."""
+    coefficient_of_determination = correlation(asset_returns, benchmark_returns) ** 2
     return coefficient_of_determination
 
 # ---------- Summary table ----------
 def summary_table(returns, benchmark="SPY"):
     betas = {}
-    alphas = {}                         
+    alphas = {}
+    rhos = {}                         
     r_squareds = {}     #create empty dictionaries to store beta and alpha values for each ticker
     for ticker in returns.columns:      #need a for loop to switch between calculating [DIS vs SPY] and [SPY vs SPY]. The returns dataframe has columns for each ticker, so we can loop through them.
         betas[ticker] = beta(returns[ticker], returns[benchmark])
         alphas[ticker] = alpha(returns[ticker], returns[benchmark])     
+        rhos[ticker] = correlation(returns[ticker], returns[benchmark])
         r_squareds[ticker] = r_squared(returns[ticker], returns[benchmark])     #note: the tickers are DIS and SPY, and the benchmark is SPY only.
 
     table = pd.DataFrame({
@@ -76,6 +83,7 @@ def summary_table(returns, benchmark="SPY"):
     "Max drawdown": max_drawdown(returns),
     "Beta": pd.Series(betas),
     "Alpha": pd.Series(alphas),
+    "Correlation": pd.Series(rhos),
     "R-squared": pd.Series(r_squareds)      #turns the empty betas = {} and. alphas = {} dictionaries into pandas columns with labels.
     })
     return table.T.round(3)     #transpose and round to 3 decimal places
