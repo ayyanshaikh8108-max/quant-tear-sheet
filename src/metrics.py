@@ -18,7 +18,7 @@ def annual_volatility(returns):
 # ---------- Sharpe ratio ----------
 def sharpe_ratio(returns, risk_free=0.0):
     """Return per unit of risk, given r_f=0.0"""
-    return (annual_return(returns) - risk_free) / annual_volatility(returns)
+    return (returns.mean() * 252 - risk_free) / annual_volatility(returns)
 
 # ---------- Max drawdown ----------
 def max_drawdown(returns):
@@ -74,7 +74,7 @@ def sortino_ratio(returns, risk_free=0.0):
     average = squared.mean()
     daily_downside_deviation = average ** 0.5       #dowside deviation is the square root of the average squared downside returns
     downside_deviation = daily_downside_deviation * (252 ** 0.5)     #annualizes the downside deviation
-    sortino_ratio = (annual_return(returns) - target_return) / downside_deviation
+    sortino_ratio = (returns.mean() * 252 - risk_free) / downside_deviation   #use risk_free here instead of target_return. Were comparing annual return to the rf rate, not the daily target return.
     return sortino_ratio
 
 # ---------- Summary table ----------
