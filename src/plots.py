@@ -14,9 +14,25 @@ def plot_growth(returns):
     ax.legend()
     return fig      #hands the finished chart back so it can be reused
 
+# ---------- Drawdown ----------
+def plot_drawdown(returns):
+    """How far below its best point each ticker is."""
+    wealth = (1 + returns).cumprod()
+    peak = wealth.cummax()
+    drawdown = (wealth / peak) - 1
+    fig, ax = plt.subplots(num="Drawdown")
+    for ticker in drawdown.columns:
+        ax.plot(drawdown[ticker] * 100, label=ticker)  #multiply by 100 to get percentages
+    ax.set_title("Drawdown: DIS vs SPY")
+    ax.set_ylabel("Drawdown (%)")
+    ax.set_xlabel("Date")
+    ax.legend()
+    return fig
+
 # ---------- Test area ----------
 if __name__ == "__main__":
     close = load_prices(["SPY", "DIS"], "2015-01-01", "2026-12-19")     #gets the prices
     returns = to_returns(close)     #turns prices into daily returns
     plot_growth(returns)    #builds the chart
+    plot_drawdown(returns)  #builds the drawdown chart
     plt.show()   #opens the chart in a window
