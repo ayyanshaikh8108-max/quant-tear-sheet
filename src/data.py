@@ -1,5 +1,4 @@
 """Gets prices and turns them into daily returns."""
-
 import yfinance as yf
 import os
 import pandas as pd

@@ -1,9 +1,14 @@
-#Tear sheet as a web page
-
+"""Tear sheet as a web page"""
 import streamlit as st
+import matplotlib.pyplot as plt
 from src.data import load_prices, to_returns
 from src.metrics import summary_table
 from src.plots import plot_growth, plot_drawdown, plot_rolling_sharpe
+
+st.set_page_config(layout="wide")      #uses the full width
+plt.style.use("dark_background")       #uses dark background suitable text
+plt.rcParams["figure.facecolor"] = "#171614"    #colour around the chart
+plt.rcParams["axes.facecolor"] = "#171614"      #colour inside the chart
 
 # ---------- Load data ----------
 close = load_prices(["SPY", "DIS"], "2015-01-01", "2026-12-19")
@@ -16,8 +21,9 @@ st.title("Quant Tear Sheet: DIS vs SPY")    #big heading
 first = returns.index[0]
 last = returns.index[-1]
 
-start = st.date_input("Start date", first, min_value=first, max_value=last)
-end = st.date_input("End date", last, min_value=start, max_value=last)
+left, right = st.columns(2)            #two dates side by side
+start = left.date_input("Start date", first, min_value=first, max_value=last)
+end = right.date_input("End date", last, min_value=start, max_value=last)
 
 returns = returns.loc[str(start):str(end)]
 
@@ -42,6 +48,8 @@ with st.expander("All metrics: DIS vs SPY"):
     st.dataframe(table)
 
 # ---------- Charts ----------
-st.pyplot(plot_growth(returns), clear_figure=True)          #chart 1
-st.pyplot(plot_drawdown(returns), clear_figure=True)            #chart 2
-st.pyplot(plot_rolling_sharpe(returns), clear_figure=True)      #chart 3
+st.pyplot(plot_growth(returns), clear_figure=True)               #growth of £1
+
+left, right = st.columns(2)                                      #split the page in two
+left.pyplot(plot_drawdown(returns), clear_figure=True)           #drawdown
+right.pyplot(plot_rolling_sharpe(returns), clear_figure=True)    #rolling sharpe
