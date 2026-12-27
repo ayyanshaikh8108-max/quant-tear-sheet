@@ -44,6 +44,7 @@ def plot_rolling_sharpe(returns, window=252, risk_free=0.0):
     ax.set_xlabel("Date")
     ax.legend()
     return fig
+
 # ---------- Test area ----------
 if __name__ == "__main__":
     close = load_prices(["SPY", "DIS"], "2015-01-01", "2026-12-19")     #gets the prices
