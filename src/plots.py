@@ -29,10 +29,26 @@ def plot_drawdown(returns):
     ax.legend()
     return fig
 
+# ---------- Rolling Sharpe ----------
+def plot_rolling_sharpe(returns, window=252, risk_free=0.0):
+    """Sharpe ratio over the past year, worked out each day."""
+    average = returns.rolling(window).mean() * 252      #average yearly return over the past year
+    volatility = returns.rolling(window).std() * (252 ** 0.5)      #annual volatility over the past year
+    sharpe = (average - risk_free) / volatility
+    fig, ax = plt.subplots(num="Rolling Sharpe")
+    for ticker in sharpe.columns:
+        ax.plot(sharpe[ticker], label=ticker)
+    ax.set_title(f"Rolling Sharpe Ratio ({window} days)")
+    ax.axhline(0, color="grey", linewidth=1)    #flat line at 0 for reference
+    ax.set_ylabel("Sharpe ratio")
+    ax.set_xlabel("Date")
+    ax.legend()
+    return fig
 # ---------- Test area ----------
 if __name__ == "__main__":
     close = load_prices(["SPY", "DIS"], "2015-01-01", "2026-12-19")     #gets the prices
     returns = to_returns(close)     #turns prices into daily returns
     plot_growth(returns)    #builds the chart
     plot_drawdown(returns)  #builds the drawdown chart
+    plot_rolling_sharpe(returns)   #builds the rolling sharpe chart
     plt.show()   #opens the chart in a window
