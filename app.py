@@ -21,8 +21,25 @@ end = st.date_input("End date", last, min_value=start, max_value=last)
 
 returns = returns.loc[str(start):str(end)]
 
+# ---------- Metric cards ----------
+table = summary_table(returns)
+dis = table["DIS"]                     #Disney's column
+
+a, b, c, d = st.columns(4)             #first row
+a.metric("Annual return", f"{dis['Annual return']:.1%}", border=True)
+b.metric("Annual volatility", f"{dis['Annual volatility']:.1%}", border=True)
+c.metric("Sharpe ratio", f"{dis['Sharpe ratio']:.2f}", border=True)
+d.metric("Max drawdown", f"{dis['Max drawdown']:.1%}", border=True)
+
+a, b, c, d = st.columns(4)             #second row
+a.metric("Beta", f"{dis['Beta']:.2f}", border=True)
+b.metric("Alpha", f"{dis['Alpha']:.1%}", border=True)
+c.metric("R-squared", f"{dis['R-squared']:.2f}", border=True)
+d.metric("Sortino ratio", f"{dis['Sortino ratio']:.2f}", border=True)
+
+
 # ---------- Metrics table ----------
-st.dataframe(summary_table(returns))                    #metrics table
+st.dataframe(table)
 
 # ---------- Charts ----------
 st.pyplot(plot_growth(returns), clear_figure=True)          #chart 1
