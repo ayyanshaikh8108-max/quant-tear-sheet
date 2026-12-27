@@ -15,6 +15,7 @@ def load_prices(tickers, start, end, path="data/prices.csv"):
     else:
         prices = yf.download(tickers, start=start, end=end)
         close = prices["Close"]
+        os.makedirs("data", exist_ok=True)    #makes the data folder if it isn't there
         close.to_csv(path)
     return close
 
