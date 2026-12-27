@@ -37,9 +37,9 @@ b.metric("Alpha", f"{dis['Alpha']:.1%}", border=True)
 c.metric("R-squared", f"{dis['R-squared']:.2f}", border=True)
 d.metric("Sortino ratio", f"{dis['Sortino ratio']:.2f}", border=True)
 
-
 # ---------- Metrics table ----------
-st.dataframe(table)
+with st.expander("All metrics: DIS vs SPY"):
+    st.dataframe(table)
 
 # ---------- Charts ----------
 st.pyplot(plot_growth(returns), clear_figure=True)          #chart 1
