@@ -1,16 +1,16 @@
-"""Draws the tear sheet charts: growth of £1, drawdown and rolling Sharpe."""
+"""Draws the tear sheet charts: growth of $1, drawdown and rolling Sharpe."""
 import matplotlib.pyplot as plt
 from src.data import load_prices, to_returns
 
-# ---------- Growth of £1 ----------
+# ---------- Growth of $1 ----------
 def plot_growth(returns):
-    """Growth of £1 invested at the start."""
-    wealth = (1 + returns).cumprod()    #what £1 has grown to by each day
-    fig, ax = plt.subplots(num="Growth of £1", figsize=(12, 4))           #makes a blank page with an empty chart on it
+    """Growth of $1 invested at the start."""
+    wealth = (1 + returns).cumprod()    #what $1 has grown to by each day
+    fig, ax = plt.subplots(num="Growth of $1", figsize=(12, 4))           #makes a blank page with an empty chart on it
     for ticker in wealth.columns:     #same loop idea as summary_table
         ax.plot(wealth[ticker], label=ticker)       #draws that ticker's line and name it
-    ax.set_title("Growth of £1: DIS vs SPY")
-    ax.set_ylabel("Value of £1 invested (£)")
+    ax.set_title("Growth of $1: DIS vs SPY")
+    ax.set_ylabel("Value of $1 invested")
     ax.set_xlabel("Date")                           
     ax.legend()
     return fig      #hands the finished chart back so it can be reused

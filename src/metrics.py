@@ -24,7 +24,7 @@ def sharpe_ratio(returns, risk_free=0.0):
 def max_drawdown(returns):
     """Largest peak-to-trough decline."""
 #Drawdown formula = (trough / peak) - 1. We don't know the trough yet, so test every day's balance as a possible trough; .min() then picks the worst.
-    wealth = (1 + returns).cumprod()    #balance each day, starting from £1
+    wealth = (1 + returns).cumprod()    #balance each day, starting from $1
     peak = wealth.cummax()               #best balance so far
     drawdown = (wealth / peak) - 1       #how far below the best, each day
     return drawdown.min()               #the worst day
